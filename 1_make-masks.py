@@ -10,14 +10,15 @@ from math import ceil
 # -----------------------------
 # 1️⃣ Paths
 # -----------------------------
-image_path = r"\\192.168.1.5\kartECO SHARED\Projects\Exoteriko\K214 - IT4EST\Working_files\Plans_Annexes\Processing\Deliverable_4.5\03_Forest_Fragm\Ergaleia\forestSegm_thasos-RGB\data-general\clipped_image.tif"
-shapefile_path = r"\\192.168.1.5\kartECO SHARED\Projects\Exoteriko\K214 - IT4EST\Working_files\Plans_Annexes\Processing\Deliverable_4.5\03_Forest_Fragm\Ergaleia\forestSegm_thasos-RGB\train\labels\labels_.shp"
-mask_output_path = r"\\192.168.1.5\kartECO SHARED\Projects\Exoteriko\K214 - IT4EST\Working_files\Plans_Annexes\Processing\Deliverable_4.5\03_Forest_Fragm\Ergaleia\forestSegm_thasos-RGB\train\labels_mask.tif"
+#image_path = r"E:\summer-autumn-winter.tif" #b02-b03-b04-b08summer-autumn-winter E:\summer-autumn-winter-ndviChange.tif
+image_path = r"\\192.168.1.5\kartECO SHARED\Projects\Exoteriko\K214 - IT4EST\Working_files\Plans_Annexes\Processing\Deliverable_4.5\03_Forest_Fragm\Ergaleia\forestSegm_thasos-MultiSpectral-RGB+B08\Portugal_test\RGB_B08_clipped_villa.tif"
+shapefile_path = r"\\192.168.1.5\kartECO SHARED\Projects\Exoteriko\K214 - IT4EST\Working_files\Plans_Annexes\Processing\Deliverable_4.5\06_Field_Data_all\Portugal\VilaDeRei_UTM29N\VilaDeRei_Forest_UTM29N.shp"
+mask_output_path = r"\\192.168.1.5\kartECO SHARED\Projects\Exoteriko\K214 - IT4EST\Working_files\Plans_Annexes\Processing\Deliverable_4.5\03_Forest_Fragm\Ergaleia\forestSegm_thasos-MultiSpectral-RGB+B08\Portugal_test\labels_mask-RGB_B08_vila.tif"
 
-patch_size = 256
+patch_size = 150
 
-images_out_dir = r"\\192.168.1.5\kartECO SHARED\Projects\Exoteriko\K214 - IT4EST\Working_files\Plans_Annexes\Processing\Deliverable_4.5\03_Forest_Fragm\Ergaleia\forestSegm_thasos-RGB\train\images"
-masks_out_dir = r"\\192.168.1.5\kartECO SHARED\Projects\Exoteriko\K214 - IT4EST\Working_files\Plans_Annexes\Processing\Deliverable_4.5\03_Forest_Fragm\Ergaleia\forestSegm_thasos-RGB\train\masks"
+images_out_dir = r"\\192.168.1.5\kartECO SHARED\Projects\Exoteriko\K214 - IT4EST\Working_files\Plans_Annexes\Processing\Deliverable_4.5\03_Forest_Fragm\Ergaleia\forestSegm_thasos-MultiSpectral-RGB+B08\Portugal_test\images-RGB_B08_vilaDeRei"
+masks_out_dir = r"\\192.168.1.5\kartECO SHARED\Projects\Exoteriko\K214 - IT4EST\Working_files\Plans_Annexes\Processing\Deliverable_4.5\03_Forest_Fragm\Ergaleia\forestSegm_thasos-MultiSpectral-RGB+B08\Portugal_test\masks-RGB_B08_vilaDeRei"
 
 os.makedirs(images_out_dir, exist_ok=True)
 os.makedirs(masks_out_dir, exist_ok=True)
@@ -50,6 +51,17 @@ mask = features.rasterize(
     dtype="uint8"
 )
 
+# mask = features.rasterize(
+#     (
+#         (geom, 1 if species > 0 else 0)
+#         for geom, species in zip(gdf.geometry, gdf['"Species_N'])
+#     ),
+#     out_shape=(height, width),
+#     transform=transform,
+#     fill=0,
+#     dtype=np.uint8,
+# )
+
 # -----------------------------
 # 4️⃣ Save full-size mask GeoTIFF
 # -----------------------------
@@ -70,6 +82,8 @@ print(f"✅ Full mask saved at: {mask_output_path}")
 n_rows = ceil(height / patch_size)
 n_cols = ceil(width / patch_size)
 count = 0
+sti = 6 #for second dataset
+stj = 5 #for second dataset
 
 with rasterio.open(image_path) as src:
     for i in range(n_rows):
@@ -106,8 +120,11 @@ with rasterio.open(image_path) as src:
             })
 
             # Save patches as GeoTIFF
-            img_name = os.path.join(images_out_dir, f"image_{i}_{j}.tif")
-            mask_name = os.path.join(masks_out_dir, f"mask_{i}_{j}.tif")
+            img_name = os.path.join(images_out_dir, f"image_{sti+i}_{stj+j}.tif") #for second dataset
+            mask_name = os.path.join(masks_out_dir, f"mask_{sti+i}_{stj+j}.tif") #for second dataset
+
+            # img_name = os.path.join(images_out_dir, f"image_{i}_{j}.tif")
+            # mask_name = os.path.join(masks_out_dir, f"mask_{i}_{j}.tif")
 
             with rasterio.open(img_name, "w", **img_meta) as dst:
                 dst.write(img_patch)
